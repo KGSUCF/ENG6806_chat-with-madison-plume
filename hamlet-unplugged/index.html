@@ -26,6 +26,21 @@ details{border:1px solid var(--rule);border-radius:7px;background:var(--sheet);m
 ::selection{background:#cbd5ff;color:#18263d}
 @media(max-width:600px){.legend{grid-template-columns:1fr;gap:10px}.legend>span{padding:11px 14px}}
 @media print{.hero-side,.turn,.transcript-panel,.prompt-box,.editor-note,.baseline-response,.legend>span{background:white!important}.speaker,.panel-header strong{background:transparent!important;color:#18263d!important;border:1px solid currentColor}.panel-header .dot.local{background:var(--local)}}
+
+.try-hamlet{margin:24px 0 0;padding:22px 25px;background:var(--sheet);border:1px solid var(--rule);border-radius:8px;scroll-margin-top:110px}
+.try-hamlet h3{margin:0 0 14px;font:500 27px/1.3 Georgia,"Times New Roman",serif}
+.try-hamlet ol{margin:12px 0 16px;padding-left:24px}
+.try-hamlet li{margin:9px 0}
+.prompt-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}
+.prompt-toolbar .label{margin:0}
+.prompt-controls{display:flex;flex-wrap:wrap;gap:8px}
+.prompt-controls button{font-size:14px;line-height:1.4;padding:10px 13px;border-color:var(--online);color:var(--online);min-height:42px}
+#copy-hamlet-prompt{background:var(--online);color:white}
+#copy-hamlet-prompt:hover{background:#3025a4}
+.prompt-copy-status{margin:0 0 16px;color:var(--online);font-size:14px;line-height:1.5}
+.prompt-copy-status:empty{display:none}
+@media(max-width:600px){.try-hamlet{padding:20px}.try-hamlet h3{font-size:24px}.prompt-controls{width:100%}.prompt-controls button{flex:1 1 130px}.try-hamlet{scroll-margin-top:135px}}
+@media print{.prompt-controls,.prompt-copy-status{display:none!important}.try-hamlet{break-inside:avoid}}
 </style></head><body>
 <a class="skip" href="#main">Skip to the experiment record</a>
 <header class="wrap">
@@ -41,7 +56,7 @@ details{border:1px solid var(--rule);border-radius:7px;background:var(--sheet);m
   </div>
 </header>
 <nav class="topnav" aria-label="Record sections"><div class="wrap nav-inner">
-  <a href="#setup">The setup</a><a href="#offline">The offline chat</a><a href="#judgment">Human judgment</a><a href="#references">References</a>
+  <a href="#setup">The setup</a><a href="#try-hamlet">Try Hamlet</a><a href="#offline">The offline chat</a><a href="#judgment">Human judgment</a><a href="#references">References</a>
   <div class="nav-tools"><button type="button" id="download-transcript">Download transcript</button><button type="button" id="print-record">Print / PDF</button></div>
 </div></nav>
 <main class="wrap" id="main">
@@ -75,7 +90,17 @@ details{border:1px solid var(--rule);border-radius:7px;background:var(--sheet);m
 <section id="offline" aria-labelledby="offline-heading">
   <div class="section-head"><span class="section-no" aria-hidden="true">02</span><h2 id="offline-heading">The offline Hamlet exchange</h2></div>
   <p class="intro-copy">The following prompt was prepared in ChatGPT for the PocketPal trial. Karen then pasted Gemma’s completed response into the online conversation. Its wording is preserved below; stage directions and emphasis are styled for reading.</p>
-  <div class="prompt-box"><p class="label">ChatGPT · character prompt prepared online</p><div class="quoted"><p>You are Hamlet, Prince of Denmark, in a fictional conversation with a visitor to Elsinore. Your father’s ghost has just accused your uncle Claudius of murdering him. You are grieving, suspicious, angry about your mother’s marriage, and uncertain whom to trust. Later events in the play have not yet happened.</p>
+  <div class="try-hamlet" id="try-hamlet" aria-labelledby="try-hamlet-heading">
+<h3 id="try-hamlet-heading">Try Hamlet yourself</h3>
+<p>Copy the complete prompt below into a fresh conversation with a local language model. It includes the character instructions and the first question used in this experiment.</p>
+<ol>
+<li><strong>Prepare while connected.</strong> Install <a href="https://github.com/a-ghorbani/pocketpal-ai#get-the-app">PocketPal</a> and download a model if you need them. Copy the prompt or download its text file before disconnecting.</li>
+<li><strong>Match the original setup if practical.</strong> In PocketPal, load Gemma 3 4B and use an 8,192-token context if your device can handle it. Start a new chat. You can also try the prompt in another local-model interface, including Open WebUI.</li>
+<li><strong>For an offline demonstration: airplane mode on; Wi-Fi off.</strong> Paste the prompt into PocketPal, send it, and continue with your own questions. Reconnect afterward to share your results.</li>
+</ol>
+<p class="small">This page presents the experiment and its prompt. The conversation runs in the model app you choose. Different models and generation settings can produce different replies; even the same setup may improvise a new performance.</p>
+</div>
+<div class="prompt-box"><div class="prompt-toolbar"><p class="label">ChatGPT · character prompt prepared online</p><div class="prompt-controls no-print"><button type="button" id="copy-hamlet-prompt">Copy Hamlet prompt</button><button type="button" id="download-hamlet-prompt">Download prompt (.txt)</button></div></div><p class="prompt-copy-status" id="prompt-copy-status" role="status" aria-live="polite"></p><div class="quoted"><p>You are Hamlet, Prince of Denmark, in a fictional conversation with a visitor to Elsinore. Your father’s ghost has just accused your uncle Claudius of murdering him. You are grieving, suspicious, angry about your mother’s marriage, and uncertain whom to trust. Later events in the play have not yet happened.</p>
 <p>Speak in the first person and address me directly. Use clear English, dry wit, and occasional Shakespearean phrasing. Answer in three to five sentences. Let your conflicting feelings emerge naturally. You may challenge my assumptions or ask me a question when it fits the conversation.</p>
 <p>My first question: Why do you believe the Ghost? Could someone be using your grief to manipulate you?</p></div></div>
   <article class="transcript-panel" aria-label="Full Gemma response">
@@ -147,6 +172,29 @@ details{border:1px solid var(--rule);border-radius:7px;background:var(--sheet);m
 <script>
 (() => {
   const data = JSON.parse(document.getElementById('record-data').textContent);
+  const promptStatus = document.getElementById('prompt-copy-status');
+  document.getElementById('copy-hamlet-prompt').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(data.hamlet_prompt);
+      promptStatus.textContent = 'Copied the full character prompt and first question. Paste them into a fresh chat in your model app.';
+    } catch {
+      const promptText = document.querySelector('.prompt-box .quoted');
+      const range = document.createRange();
+      range.selectNodeContents(promptText);
+      const selection = window.getSelection();
+      if (selection) { selection.removeAllRanges(); selection.addRange(range); }
+      promptStatus.textContent = 'Automatic copying is unavailable in this browser. The prompt is selected: choose Copy, or use Download prompt (.txt).';
+    }
+  });
+  document.getElementById('download-hamlet-prompt').addEventListener('click', () => {
+    const blob = new Blob([data.hamlet_prompt + '\n'], {type:'text/plain;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url; link.download = 'Hamlet_Character_Prompt.txt'; link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    promptStatus.textContent = 'The character prompt text file is ready to save for offline use.';
+  });
+
   document.getElementById('download-transcript').addEventListener('click', () => {
     const sections = [
       data.title.toUpperCase(), 'Record prepared: ' + data.prepared,
